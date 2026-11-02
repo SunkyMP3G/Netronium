@@ -14,11 +14,14 @@ import mindustry.type.*;
 import mindustry.type.weapons.*;
 import netro.ai.*;
 import netro.gen.*;
+import netro.type.*;
 import netro.type.abilities.*;
 import netro.type.units.*;
 
 public class NetroUnits{
     //region Contents
+    /** Unit Tether test (REMOVE) */
+    public static @EntityDef(value = {Unitc.class, Netroc.class, Mechc.class}, genIO = false) UnitType testMain;
     /** Core */
     public static @EntityDef(value = {Unitc.class, Netroc.class, Payloadc.class}, genIO = false) UnitType point, direct, target;
     /** Siege ground (tanks) */
@@ -34,6 +37,80 @@ public class NetroUnits{
     //endregion Contents
 
     public static void load(){
+        //region TEST
+        testMain = new NetroUnitType("test-tether-main"){{
+            health = 1000f;
+            hitSize = 16f;
+            speed = 1f;
+            controller = u -> new MultiWeaponTestAI();
+
+            weapons.add(
+            new NetroWeapon("test-main-sniper"){{
+                groupName = "sniper";
+                reload = 60f;
+                x = 8f;
+                y = 0f;
+                rotate = true;
+                shootSound = Sounds.shootSap;
+
+                bullet = new BasicBulletType(6f, 60f){{
+                    splashDamage = 30f;
+                    splashDamageRadius = 24f;
+                    shootEffect = Fx.shootBig;
+                    despawnEffect = hitEffect = Fx.blastExplosion;
+                    hitSound = despawnSound = Sounds.explosionCrawler;
+                    lifetime = 30f;
+                    hitShake = 2f;
+                    despawnShake = 1f;
+                    width = height = 12f;
+                    hitSize = 5f;
+                    buildingDamageMultiplier = 1.3f;
+                }};
+            }},
+            new NetroWeapon("test-main-sniper2"){{
+                groupName = "sniper";
+                reload = 60f;
+                x = 12f;
+                y = 0f;
+                rotate = true;
+                shootSound = Sounds.shootSap;
+
+                bullet = new BasicBulletType(6f, 60f){{
+                    splashDamage = 30f;
+                    splashDamageRadius = 24f;
+                    shootEffect = Fx.shootBig;
+                    despawnEffect = hitEffect = Fx.blastExplosion;
+                    hitSound = despawnSound = Sounds.explosionCrawler;
+                    lifetime = 30f;
+                    hitShake = 2f;
+                    despawnShake = 1f;
+                    width = height = 12f;
+                    hitSize = 5f;
+                    buildingDamageMultiplier = 1.3f;
+                }};
+            }},
+            new NetroWeapon("test-main-close"){{
+                groupName = "close";
+                reload = 14f;
+                x = -8f;
+                y = 0f;
+                rotate = true;
+                shootSound = Sounds.shoot;
+                bullet = new LaserBulletType(32f){{
+                    buildingDamageMultiplier = 1.3f;
+                    pierce = false;
+
+                    width = 12f;
+                    length = 48f;
+                    sideAngle = 45f;
+                    sideWidth = 0.9f;
+                    sideLength = 10f;
+                    colors = new Color[]{Pal.neoplasm1.cpy().a(0.4f), Pal.neoplasm1, Color.white};
+                }};
+            }});
+        }};
+        //endregion tEST
+
         //region Core
         point = new NetroUnitType("point"){{
             health = 180;
@@ -279,7 +356,7 @@ public class NetroUnits{
             };
 
             abilities.add(new IdleShieldAbility(){{
-                z = Layer.groundUnit + 1;
+                z = Layer.groundUnit + 0.0001f;
                 addedHealth = 2f;
                 isHardAbility = true;
             }});

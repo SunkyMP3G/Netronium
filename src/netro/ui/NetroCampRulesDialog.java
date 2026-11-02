@@ -8,6 +8,7 @@ import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.util.*;
 import mindustry.*;
+import mindustry.content.*;
 import mindustry.game.*;
 import mindustry.game.EventType.*;
 import mindustry.gen.*;
@@ -18,39 +19,47 @@ import mindustry.ui.dialogs.*;
 public class NetroCampRulesDialog extends CampaignRulesDialog{
     Planet planet;
     Table current;
+    NetroCampaignRules customRule;
 
     public NetroCampRulesDialog(){
         new BaseDialog("@campaign.difficulty");
 
-        hidden(() -> {
-            if(planet != null){
-                planet.saveRules();
-
-                if(Vars.state.isGame() && Vars.state.isCampaign() && Vars.state.getPlanet() == planet){
-                    planet.campaignRules.apply(planet, Vars.state.rules);
-                    Call.setRules(Vars.state.rules);
-                }
+        Events.on(EventType.SaveLoadEvent.class, e -> {
+            if(Vars.state.isGame() && Vars.state.isCampaign()){
+                Call.setRules(Vars.state.rules);
             }
         });
+        Events.on(EventType.SectorLaunchEvent.class, e -> {
+            if(Vars.state.isCampaign()){
+                Call.setRules(Vars.state.rules);
+            }
+        });
+        hidden(() -> {
+            if (this.planet != null && this.planet != Planets.sun) {
+                this.planet.saveRules();
+            }
+        });
+
+        onResize(this::rebuild);
     }
 
     @Override
-    protected void onResize(Runnable run){
-        Events.on(ResizeEvent.class, event -> {
-            if(isShown() && Core.scene.getDialog() == this && !Core.input.isShowingTextInput()){
+    protected void onResize(Runnable run) {
+        Events.on(EventType.ResizeEvent.class, (e) -> {
+            if (isShown() && Core.scene.getDialog() == this && !Core.input.isShowingTextInput()) {
                 rebuild();
-                updateScrollFocus();
             }
         });
     }
 
     void rebuild(){
-        CampaignRules rules = planet.campaignRules;
+        buttons.clear();
         cont.clear();
 
         cont.top().pane(inner -> {
             inner.top().left().defaults().fillX().left().pad(5);
             current = inner;
+            current.add(Core.bundle.get("attackedsectordifficulty")).row();
 
             current.table(Tex.button, t -> {
                 t.margin(10f);
@@ -60,12 +69,12 @@ public class NetroCampRulesDialog extends CampaignRulesDialog{
                 t.defaults().size(140f, 50f);
                 int i = 0;
 
-                for(Difficulty diff : Difficulty.all){
+                for(NetroDifficulty diff : NetroDifficulty.all){
                     t.button(colorDiff(diff) + diff.localized(), style, () -> {
-                        rules.difficulty = diff;
+                        customRule.netrodiff = diff;
                         rebuild();
-                    }).group(group).checked(b -> rules.difficulty == diff)
-                    .tooltip(diff.ordinal() >= Difficulty.hard.ordinal() ? diff.info() + (diff == Difficulty.hard ? Core.bundle.get("enemyabilities") : Core.bundle.get("moreenemyabilities")) : diff.info());
+                    }).group(group).checked(b -> customRule.netrodiff == diff)
+                    .tooltip(diff.info());
 
                     if(Core.graphics.isPortrait() && (i ++) % 2 == 1){
                         t.row();
@@ -74,31 +83,32 @@ public class NetroCampRulesDialog extends CampaignRulesDialog{
             }).left().fill(false).expand(false, false).row();
 
             if(planet.allowSectorInvasion){
-                check("@rules.invasions", b -> rules.sectorInvasion = b, () -> rules.sectorInvasion);
+                check("@rules.invasions", b -> customRule.sectorInvasion = b, () -> customRule.sectorInvasion);
             }
 
-            check("@rules.fog", b -> rules.fog = b, () -> rules.fog);
-            check("@rules.hidespawns", b -> rules.hideSpawns = b, () -> rules.hideSpawns);
-            check("@rules.randomwaveai", b -> rules.randomWaveAI = b, () -> rules.randomWaveAI);
-            check("@rules.pauseDisabled", b -> rules.pauseDisabled = b, () -> rules.pauseDisabled);
+            check("@rules.fog", b -> customRule.fog = b, () -> customRule.fog);
+            check("@rules.hidespawns", b -> customRule.hideSpawns = b, () -> customRule.hideSpawns);
+            check("@rules.randomwaveai", b -> customRule.randomWaveAI = b, () -> customRule.randomWaveAI);
+            check("@rules.pauseDisabled", b -> customRule.pauseDisabled = b, () -> customRule.pauseDisabled);
 
             if(planet.showRtsAIRule){
-                check("@rules.rtsai.campaign", b -> rules.rtsAI = b, () -> rules.rtsAI);
+                check("@rules.rtsai.campaign", b -> customRule.rtsAI = b, () -> customRule.rtsAI);
             }
 
             if(!planet.clearSectorOnLose){
-                check("@rules.clearsectoronloss", b -> rules.clearSectorOnLose = b, () -> rules.clearSectorOnLose);
+                check("@rules.clearsectoronloss", b -> customRule.clearSectorOnLose = b, () -> customRule.clearSectorOnLose);
             }
         }).growY();
     }
 
-    public String colorDiff(Difficulty diff){
-        return "[#" + Tmp.c1.set(Color.sky).lerp(Color.scarlet, diff.ordinal() / 4f).toString() + "]";
+    public String colorDiff(NetroDifficulty diff){
+        return "[#" + Tmp.c1.set(Color.royal).lerp(Color.scarlet, diff.ordinal() / 5f).toString() + "]";
     }
+
     @Override
     public void show(Planet planet){
         this.planet = planet;
-
+        customRule = new NetroCampaignRules(planet);
         rebuild();
         show();
     }

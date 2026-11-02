@@ -59,11 +59,7 @@ public class FlyingKamikazeAI extends AIController{
 
     //Calculates unit fall distance considering its velocity. Falling units have 0.01 drag, and they normally fall in 55 ticks.
     public float calculateFall(){
-        var res = 0f;
-        for(var i = 0; i < 55; i++){
-            res += unit.vel().len() * Mathf.pow(0.99f, i);
-        }
-        return res;
+        return unit.vel().len() * Mathf.pow(0.99f, 55) / 0.01f;
     }
 
     @Override

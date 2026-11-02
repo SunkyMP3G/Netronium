@@ -151,6 +151,10 @@ public class ThunderWeather extends RainWeather{
         for(int i = 0; i < length; i++){
             lines.add(new Vec2(x, y));
             if(i == length - 1){
+                //Always creates 2 shorter branches
+                miniBolt(lastSeed++, color, x, y, rotation + random.range(60f) + 180f, branchLength/2);
+                miniBolt(lastSeed++, color, x, y, rotation + random.range(60f) + 180f, branchLength/2);
+
                 NetroFx.thunderCloud.at(x, y, 12f, Pal.darkerGray);
                 for(int e = 0; e < 7; e++){
                     NetroFx.thunderCloud.at((x + Mathf.range(16f)), y + Mathf.range(16f), 12f, Pal.darkerGray);

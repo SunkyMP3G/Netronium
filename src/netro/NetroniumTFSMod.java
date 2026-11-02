@@ -1,13 +1,12 @@
 package netro;
 
 import arc.*;
+import mindustry.*;
+import mindustry.game.*;
 import mindustry.mod.*;
 import netro.content.*;
 import netro.gen.*;
 import netro.ui.*;
-
-
-import static mindustry.Vars.ui;
 
 @SuppressWarnings("unused")
 public class NetroniumTFSMod extends Mod{
@@ -25,13 +24,14 @@ public class NetroniumTFSMod extends Mod{
 
     @Override
     public void init(){
-        Core.app.post(() -> {
+        Events.run(EventType.ClientLoadEvent.class, () -> {
             //No use right now.
             //ProtectBar protbar = new ProtectBar();
             //protbar.build(ui.hudGroup);
 
-            //Replaces the campaign difficulty dialog.
-            ui.campaignRules = new NetroCampRulesDialog();
+            //Replaces the campaign difficulty system.
+
+            Vars.ui.campaignRules = new NetroCampRulesDialog();
         });
         //Enabling it sometimes causes doubled music. Fix it at some point.
         //NetroSoundControl.replace();

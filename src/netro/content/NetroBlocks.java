@@ -207,6 +207,7 @@ public class NetroBlocks{
             recoil = 1f;
             outlineColor = NetroPal.netroOutline;
             cooldownTime = 15f;
+            drawer = new DrawTurret("netrobase-");
 
             ammo(
             NetroItems.dionite,  new BasicBulletType(3f, 25){{
