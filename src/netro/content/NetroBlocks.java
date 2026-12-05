@@ -1,9 +1,11 @@
 package netro.content;
 
+import arc.graphics.*;
 import mindustry.content.*;
 import mindustry.entities.bullet.*;
 import mindustry.entities.part.*;
 import mindustry.gen.*;
+import mindustry.graphics.*;
 import mindustry.type.*;
 import mindustry.world.*;
 import mindustry.world.blocks.defense.*;
@@ -15,6 +17,7 @@ import mindustry.world.draw.*;
 import mindustry.world.meta.*;
 import netro.graphics.*;
 import netro.type.blocks.*;
+import netro.type.bullets.*;
 
 import static mindustry.type.ItemStack.*;
 
@@ -53,13 +56,13 @@ public class NetroBlocks{
     lightningRod,
 
     //Turrets
-    origin,
+    origin, lockshot, flamethrower,
 
     //Walls
     dioniteWall, //platedWall, redPlatedWall, spectreWall,
 
     //Core
-    coreShield, coreBarrier, coreDome,
+    coreShield, coreBarrier, coreAegis,
 
     //Storage
 
@@ -207,7 +210,7 @@ public class NetroBlocks{
             recoil = 1f;
             outlineColor = NetroPal.netroOutline;
             cooldownTime = 15f;
-            drawer = new DrawTurret("netrobase-");
+            squareSprite = false;
 
             ammo(
             NetroItems.dionite,  new BasicBulletType(3f, 25){{
@@ -223,13 +226,109 @@ public class NetroBlocks{
                 backColor = hitColor = NetroPal.dioniteBulletBack;
             }});
 
-            drawer = new DrawTurret(){{
+            drawer = new DrawTurret("netrobase-"){{
                 parts.add(new RegionPart("-barrel"){{
                     progress = PartProgress.recoil;
                     under = true;
                     moveY = -1.5f;
                 }});
             }};
+        }};
+        lockshot = new ItemTurret("lockshot"){{
+            requirements(Category.turret, with(Items.copper, 1));
+            health = 430;
+            size = 3;
+
+            float brange = range = 240f;
+            reload = 80f;
+            minWarmup = 0.96f;
+            shootWarmupSpeed = 0.02f;
+            warmupMaintainTime = 0f;
+            inaccuracy = 0f;
+            shootCone = 0.1f;
+            rotateSpeed = 3.2f;
+            recoil = 2f;
+            outlineColor = NetroPal.netroOutline;
+            cooldownTime = 15f;
+            predictTarget = false;
+            targetBlocks = false;
+            squareSprite = false;
+            shootSound = Sounds.shootBreach;
+            shootSoundVolume = 0.5f;
+            shootY = 0f;
+
+            drawer = new DrawTurret("netrobase-"){{
+                parts.add(new RegionPart("-wing"){{
+                    progress = PartProgress.warmup;
+                    moveY = 1.8f;
+                    moveRot = 15f;
+                    mirror = true;
+                    layerOffset = -0.001f;
+                    moves.add(new PartMove(PartProgress.recoil, 0f, -0.5f, -10f));
+                }});
+            }};
+            ammo(
+            NetroItems.dionite, new LaserBulletType(){{
+                width = 2f;
+                damage = 250f;
+                shootEffect = Fx.colorSpark;
+                hitEffect = Fx.hitBulletBig;
+                length = brange;
+                ammoMultiplier = 1;
+                ammoPerShot = 3;
+                pierce = false;
+                pierceCap = 2;
+                pierceBuilding = false;
+                collidesTiles = false;
+                armorMultiplier = 0.5f;
+                pierceDamageFactor = 0.3f;
+                sideLength = sideWidth = sideAngle = 0f;
+
+                colors = new Color[]{NetroPal.dioniteBulletFront, NetroPal.dioniteBulletFront, NetroPal.dioniteBulletFront};
+            }});
+        }};
+        flamethrower = new LiquidTurret("flamethrower"){{
+            requirements(Category.turret, with(Items.copper, 1));
+            health = 600;
+            size = 3;
+
+            reload = 5f;
+            range = 120;
+            shootSound = Sounds.shootFlame;
+            ammoPerShot = 1;
+            velocityRnd = 0.15f;
+            rotateSpeed = 2f;
+            recoil = 0f;
+            shootCone = 20f;
+            inaccuracy = 20f;
+            liquidCapacity = 40f;
+
+            ammo(
+            NetroFluids.gatrideFuel, new FlameBulletType(4f, 14){{
+                hitSize = 5f;
+                radius = 3f;
+                lifetime = 60f;
+                armorMultiplier = 2f;
+                collidesAir = false;
+                collidesTiles = false;
+                shootEffect = Fx.shootPyraFlame;
+            }}
+            );
+            drawer = new DrawTurret("netrobase-"){{
+                heatColor = Color.valueOf("ff5555");
+            }};
+
+            cooldownTime = 80f;
+            minWarmup = 0.2f;
+            shootWarmupSpeed = 0.1f;
+            warmupMaintainTime = 20f;
+            squareSprite = false;
+            outlineColor = Pal.darkOutline;
+            ammoUseEffect = Fx.none;
+            targetBlocks = false;
+            extinguish = false;
+            shootEffect = Fx.shootSmallFlame;
+            loopSound = Sounds.none;
         }};
         //endregion Turrets
 
@@ -265,9 +364,9 @@ public class NetroBlocks{
             unitType = NetroUnits.direct;
             unitCapModifier = 16;
         }};
-        coreDome = new NetroCoreBlock("core-dome"){{
+        coreAegis = new NetroCoreBlock("core-aegis"){{
             requirements(Category.effect, with(Items.copper, 1));
-            health = 25000;
+            health = 28000;
             armor = 28f;
             size = 5;
 

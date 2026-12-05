@@ -20,7 +20,7 @@ public class NetroFluids{
 
             alwaysUnlocked = true;
         }};
-        gatrideFuel = new Liquid("gatride-fuel", Color.valueOf("000000")){{
+        gatrideFuel = new Liquid("gatride-fuel", Color.valueOf("417d62")){{
             viscosity = 0.75f;
             flammability = 0.8f;
             explosiveness = 0.6f;
@@ -29,7 +29,7 @@ public class NetroFluids{
 
             effect = StatusEffects.tarred;
         }};
-        phomaxite = new CellLiquid("phomaxite", Color.valueOf("000000")){{
+        phomaxite = new CellLiquid("phomaxite", Color.valueOf("55e665")){{
             viscosity = 0.9f;
             flammability = 0.2f;
             heatCapacity = 0.5f;

@@ -24,7 +24,7 @@ abstract class NetroComp implements Unitc{
     @Import transient Floor lastDrownFloor;
     @Import transient float drownTime, x, y, hitSize, rotation, speedMultiplier;
 
-    public boolean hasHardAbility = false, hasEradAbility = false;
+    public boolean hasHardAbility = false, hasEradAbility = false, hasUnreasonAbility = false;
 
     @Override
     public void add(){
@@ -42,6 +42,8 @@ abstract class NetroComp implements Unitc{
         if(Mathf.chance(0.4f) && team == state.rules.waveTeam) hasHardAbility = true;
         //On eradication, more units get the ability, for total of ~70% units with ability.
         if(!hasHardAbility && Mathf.chance(0.5f) && team == state.rules.waveTeam) hasEradAbility = true;
+        //On unreasonable, all units have ability.
+        if(!hasHardAbility && !hasEradAbility && team == state.rules.waveTeam) hasUnreasonAbility = true;
     }
 
     @Override

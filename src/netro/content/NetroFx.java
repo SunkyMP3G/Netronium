@@ -8,6 +8,7 @@ import arc.struct.*;
 import mindustry.entities.*;
 import mindustry.graphics.*;
 import netro.type.weathers.*;
+import netro.ui.difficulty.*;
 
 import static arc.graphics.g2d.Draw.*;
 import static arc.graphics.g2d.Lines.stroke;

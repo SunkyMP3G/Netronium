@@ -42,70 +42,67 @@ public class NetroUnits{
             health = 1000f;
             hitSize = 16f;
             speed = 1f;
+            range = 120f;
             controller = u -> new MultiWeaponTestAI();
 
             weapons.add(
-            new NetroWeapon("test-main-sniper"){{
-                groupName = "sniper";
-                reload = 60f;
-                x = 8f;
+            new NetroWeapon("test-main-dash"){{
+                groupName = "dash";
+                reload = 30f;
+                x = 0f;
                 y = 0f;
+                shootCone = 3f;
                 rotate = true;
                 shootSound = Sounds.shootSap;
 
-                bullet = new BasicBulletType(6f, 60f){{
-                    splashDamage = 30f;
-                    splashDamageRadius = 24f;
-                    shootEffect = Fx.shootBig;
-                    despawnEffect = hitEffect = Fx.blastExplosion;
-                    hitSound = despawnSound = Sounds.explosionCrawler;
-                    lifetime = 30f;
-                    hitShake = 2f;
-                    despawnShake = 1f;
-                    width = height = 12f;
-                    hitSize = 5f;
-                    buildingDamageMultiplier = 1.3f;
+                bullet = new BasicBulletType(0f, 0f){{
+                    collides = false;
+                    recoil = -14f;
+
+                    hitEffect = shootEffect = Fx.none;
+                    instantDisappear = true;
+                    hittable = false;
                 }};
             }},
-            new NetroWeapon("test-main-sniper2"){{
-                groupName = "sniper";
-                reload = 60f;
-                x = 12f;
-                y = 0f;
-                rotate = true;
-                shootSound = Sounds.shootSap;
+            new NetroWeapon("test-main-spit"){{
+                groupName = "spit";
+                top = false;
+                shootY = 3f;
+                reload = 30f;
+                ejectEffect = Fx.none;
+                recoil = 0f;
+                shootSound = Sounds.shootAtrax;
 
-                bullet = new BasicBulletType(6f, 60f){{
-                    splashDamage = 30f;
-                    splashDamageRadius = 24f;
-                    shootEffect = Fx.shootBig;
-                    despawnEffect = hitEffect = Fx.blastExplosion;
-                    hitSound = despawnSound = Sounds.explosionCrawler;
+                bullet = new LiquidBulletType(Liquids.arkycite){{
+                    damage = 32f;
+                    speed = 2f;
+                    drag = 0.009f;
+                    shootEffect = Fx.shootSmall;
                     lifetime = 30f;
-                    hitShake = 2f;
-                    despawnShake = 1f;
-                    width = height = 12f;
-                    hitSize = 5f;
-                    buildingDamageMultiplier = 1.3f;
                 }};
             }},
-            new NetroWeapon("test-main-close"){{
-                groupName = "close";
-                reload = 14f;
-                x = -8f;
-                y = 0f;
-                rotate = true;
-                shootSound = Sounds.shoot;
-                bullet = new LaserBulletType(32f){{
-                    buildingDamageMultiplier = 1.3f;
-                    pierce = false;
+            new NetroWeapon("test-main-erad-explode"){{
+                groupName = "erad-explode";
+                controllable = false;
+                reload = 24f;
+                targetUnderBlocks = false;
+                shootCone = 180f;
+                ejectEffect = Fx.none;
+                shootSound = Sounds.explosion;
+                x = y = shootX = shootY = 0f;
+                mirror = false;
+                bullet = new BulletType(0, 50f){{
+                    collides = collidesTiles = false;
+                    rangeOverride = 50f;
+                    collidesAir = true;
 
-                    width = 12f;
-                    length = 48f;
-                    sideAngle = 45f;
-                    sideWidth = 0.9f;
-                    sideLength = 10f;
-                    colors = new Color[]{Pal.neoplasm1.cpy().a(0.4f), Pal.neoplasm1, Color.white};
+                    hitEffect = shootEffect = Fx.none;
+                    instantDisappear = true;
+                    killShooter = true;
+                    hittable = false;
+
+                    splashDamageRadius = 56f;
+                    splashDamage = 280f;
                 }};
             }});
         }};

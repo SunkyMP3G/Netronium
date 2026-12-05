@@ -13,7 +13,6 @@ import static mindustry.Vars.*;
 
 /** Generates power by diverting lightning strikes on itself. Lightnings only deal partial damage when diverted. */
 public class LightningRod extends PowerGenerator{
-    protected float powerTimer;
     /** How much power this block generates per tick when struck. */
     public float strikePower = 500f;
     /** Time in ticks before power generation stops. */
@@ -40,11 +39,11 @@ public class LightningRod extends PowerGenerator{
         super.setBars();
 
         if(hasPower && outputsPower){
-            addBar("power", (GeneratorBuild entity) -> new Bar(() ->
+            addBar("power", (LightningRodBuild entity) -> new Bar(() ->
             Core.bundle.format("bar.poweroutput",
             Strings.fixed(entity.getPowerProduction() * 60f * entity.timeScale(), 0)),
             () -> Pal.lancerLaser,
-            () -> powerTimer/powerTime));
+            () -> entity.powerTimer/powerTime));
         }
     }
     @Override
@@ -55,6 +54,7 @@ public class LightningRod extends PowerGenerator{
     }
 
     public class LightningRodBuild extends GeneratorBuild{
+        protected float powerTimer;
         @Override
         public void updateTile(){
             productionEfficiency = powerTimer > 0f ? strikePower : 0f;

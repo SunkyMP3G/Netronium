@@ -1,5 +1,6 @@
 package netro.type.weathers;
 
+import arc.*;
 import arc.graphics.*;
 import arc.math.*;
 import arc.math.geom.*;
@@ -20,6 +21,7 @@ import netro.content.*;
 import netro.type.blocks.*;
 import netro.type.blocks.LightningRod.*;
 import netro.ui.*;
+import netro.ui.difficulty.*;
 
 import static mindustry.Vars.*;
 
@@ -55,10 +57,16 @@ public class ThunderWeather extends RainWeather{
 
     @Override
     public void update(WeatherState state){
-        //Ends normal rain
-        if(Weathers.rain.isActive() && Weathers.rain.instance().life() > 241){
-            Weathers.rain.instance().life(240);
+        //Ends normal rain when thunder starts
+        if(Weathers.rain.isActive() && Weathers.rain.instance().life() > WeatherState.fadeTime + 5){
+            Weathers.rain.instance().life(WeatherState.fadeTime);
         }
+        //When thunder ends, starts a short normal rain
+        if(NetroWeathers.thunder.isActive() && NetroWeathers.thunder.instance().life() < WeatherState.fadeTime){
+            Tmp.v1.setToRandomDirection();
+            Call.createWeather(Weathers.rain, 1f, Mathf.random(0.7f, 3.5f) * 60f * 60f, Tmp.v1.x, Tmp.v1.y);
+        }
+
         if(Mathf.chance(strikeChance) && !strike){
             //Picks random position for lightning strike
             origX = Mathf.random(world.width() * 8); origY = Mathf.random(world.height() * 8);
@@ -107,9 +115,10 @@ public class ThunderWeather extends RainWeather{
                 if(strikeDamage > 0){
                     if(!diverted){
                         Damage.damage(null, strikeX, strikeY, strikeRadius, strikeDamage);
+                        Effect.scorch(strikeX, strikeY, (int)(strikeRadius / 5));
                     }else{
-                        //Deals less damage to rod
-                        Damage.damage(null, strikeX, strikeY, strikeRadius * 0.3f, strikeDamage * 0.3f);
+                        //Deals less damage to rod and doesn't create scorch
+                        Damage.damage(null, strikeX, strikeY, strikeRadius * 0.1f, strikeDamage);
                         if(rod instanceof LightningRodBuild u){
                             u.striked();
                         }
@@ -117,9 +126,9 @@ public class ThunderWeather extends RainWeather{
                 }
 
                 //Plays sound near the strike
-                Sounds.acceleratorLightning1.at(strikeX, strikeY, pitch, 1.2f);
+                Sounds.acceleratorLightning1.at(strikeX, strikeY, pitch, 1.2f * Core.audio.sfxVolume);
                 //Plays sound everywhere
-                Sounds.acceleratorLightning1.play(0.3f, pitch, 0f);
+                Sounds.acceleratorLightning1.play(0.3f * Core.audio.sfxVolume, pitch, 0f);
                 Effect.shake(13, 10, strikeX, strikeY);
                 Fx.dynamicExplosion.at(strikeX, strikeY, strikeRadius / 14f);
 

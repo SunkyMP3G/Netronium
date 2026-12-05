@@ -1,15 +1,19 @@
 package netro;
 
 import arc.*;
+import arc.util.*;
 import mindustry.*;
+import mindustry.content.*;
 import mindustry.game.*;
 import mindustry.mod.*;
+import mindustry.type.*;
 import netro.content.*;
 import netro.gen.*;
-import netro.ui.*;
+import netro.ui.difficulty.*;
 
 @SuppressWarnings("unused")
 public class NetroniumTFSMod extends Mod{
+    public static DifficultySaveLoad diffSaveLoad = new DifficultySaveLoad();
     @Override
     public void loadContent(){
         EntityRegistry.register();
@@ -30,8 +34,11 @@ public class NetroniumTFSMod extends Mod{
             //protbar.build(ui.hudGroup);
 
             //Replaces the campaign difficulty system.
-
+            diffSaveLoad.load();
             Vars.ui.campaignRules = new NetroCampRulesDialog();
+            for(Planet p : Vars.content.planets()){
+                p.campaignRules = p.campaignRuleDefaults = new NetroCampaignRules(p);
+            }
         });
         //Enabling it sometimes causes doubled music. Fix it at some point.
         //NetroSoundControl.replace();

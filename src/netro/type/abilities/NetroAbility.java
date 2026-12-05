@@ -8,6 +8,7 @@ import mindustry.entities.abilities.*;
 import mindustry.game.*;
 import mindustry.ui.*;
 import netro.gen.*;
+import netro.ui.difficulty.*;
 
 import static mindustry.Vars.*;
 
@@ -20,23 +21,28 @@ public class NetroAbility extends Ability{
 
     /** Checks if enemy unit is "lucky". */
     public boolean hardActive(Netroc u){
-        return isBuffedHard(u) || isBuffedErad(u) || hardAlwaysActive && u.team() == state.rules.waveTeam;
+        return isBuffedHard(u) || isBuffedErad(u) || isBuffedUnreason(u) || hardAlwaysActive && u.team() == state.rules.waveTeam;
     }
+
     public boolean isBuffedHard(Netroc u){
         return u.hasHardAbility() && isHard();
     }
     public boolean isBuffedErad(Netroc u){
         return u.hasEradAbility() && isErad();
     }
+    public boolean isBuffedUnreason(Netroc u){
+        return u.hasUnreasonAbility() && isUnreason();
+    }
 
     /** Checks campaign difficulty. */
-    public boolean isHard(){
-        //In case Eradication health multiplier is set to lower than Hard for some unknown reason.
-        if(state.rules.teams.get(state.rules.waveTeam).unitHealthMultiplier >= Difficulty.eradication.enemyHealthMultiplier) return true;
-        return state.rules.teams.get(state.rules.waveTeam).unitHealthMultiplier >= Difficulty.hard.enemyHealthMultiplier;
+    public static boolean isHard(){
+        return state.rules.teams.get(state.rules.waveTeam).unitHealthMultiplier >= NetroDifficulty.hard.enemyHealthMultiplier;
     }
-    public boolean isErad(){
-        return state.rules.teams.get(state.rules.waveTeam).unitHealthMultiplier >= Difficulty.eradication.enemyHealthMultiplier;
+    public static boolean isErad(){
+        return state.rules.teams.get(state.rules.waveTeam).unitHealthMultiplier >= NetroDifficulty.eradication.enemyHealthMultiplier;
+    }
+    public static boolean isUnreason(){
+        return state.rules.teams.get(state.rules.waveTeam).unitHealthMultiplier >= NetroDifficulty.unreasonable.enemyHealthMultiplier;
     }
 
     /** Dynamically changes how stats are displayed depending on current difficulty.
@@ -47,8 +53,8 @@ public class NetroAbility extends Ability{
     public void display(Table t){
         t.table(Styles.grayPanel, a -> {
             if(isHardAbility){
-                //(inactive) Ability Name
-                //  On Hard+ difficulty
+                //         (inactive) Ability Name
+                //  On Hard+ difficulty (Enemy units only)
                 a.add((isHard() || !state.isGame() ? "[scarlet]" : "[lightgray]" + Core.bundle.get("hardinactive") + " ") + localized()).padBottom(3).center().top().expandX();
                 a.row();
                 a.add((isHard() || !state.isGame() ? "[scarlet]" : "[gray]") + Core.bundle.get("hardability")).padBottom(8).center().top().expandX();

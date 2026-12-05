@@ -1,6 +1,7 @@
 package netro.content;
 
 import mindustry.type.*;
+import netro.graphics.*;
 import netro.type.items.*;
 
 //ALL OF THESE ITEMS ARE NOT FINISHED.
@@ -15,6 +16,7 @@ public class NetroItems{
 
     public static void load(){
         dionite = new Item("dionite"){{
+            color = NetroPal.dioniteBulletFront;
             hardness = 1;
             cost = 0.5f;
         }};

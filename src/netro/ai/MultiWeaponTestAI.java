@@ -9,7 +9,11 @@ import mindustry.gen.*;
 import mindustry.type.*;
 import netro.type.*;
 
+import static netro.type.abilities.NetroAbility.*;
+
 public class MultiWeaponTestAI extends GroundAI{
+    public String currentAttackName = "";
+
     public MultiWeaponTestAI(){}
 
     @Override
@@ -66,13 +70,26 @@ public class MultiWeaponTestAI extends GroundAI{
             boolean shoot = false;
 
             if(mount.target != null){
-                if(weapon.groupName.equals("sniper")){
-                    shoot = mount.target.within(mountX, mountY, wrange + (mount.target instanceof Sized s ? s.hitSize() / 2f : 0f)) && shouldShoot()
-                    && !mount.target.within(mountX, mountY, 48f);
+                //If target is far, dashes to it
+                if(!mount.target.within(unit.x, unit.y, 40f)){
+                    currentAttackName = "dash";
                 }
-                if(weapon.groupName.equals("close")){
-                    shoot = mount.target.within(mountX, mountY, wrange + (mount.target instanceof Sized s ? s.hitSize() / 2f : 0f)) && shouldShoot();
+                //If target is close, spits
+                else{
+                    currentAttackName = "spit";
                 }
+                //On erad+, if health is below 50%, explodes
+                if((isErad() || isUnreason()) && unit.healthf() < 0.5f){
+                    //If target is not near enough for the explosion, dashes to it
+                    if(!mount.target.within(unit.x, unit.y, 40f)){
+                        currentAttackName = "dash";
+                    }else{
+                        currentAttackName = "erad-explode";
+                    }
+                }
+
+                shoot = currentAttackName.equals(weapon.groupName) && shouldShoot();
+
                 Vec2 to = Predict.intercept(unit, mount.target, weapon.bullet);
                 mount.aimX = to.x;
                 mount.aimY = to.y;
