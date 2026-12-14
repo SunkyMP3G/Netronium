@@ -1,7 +1,7 @@
 name: "netro"
 repo: "SunkyMP3G/Netronium"
 minGameVersion: 160.5
-version: "0.1.0"
+version: "0.1.0-alpha.2"
 main: "netro.NetroniumTFSMod"
 
 displayName: "[cyan[]]Netronium: \nThe Final Showdown"
